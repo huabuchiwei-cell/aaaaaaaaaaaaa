@@ -98,12 +98,13 @@
       </div>
     </fieldset>
     <label>提出期限<input name="deadline" type="datetime-local"></label>
-    <label>提出日時（空欄＝未提出）
+    <fieldset>
+      <legend><label class="inline"><input type="checkbox" name="isSubmitted"> 提出済み</label></legend>
       <div class="row">
-        <input name="submittedAt" type="datetime-local">
-        <button type="button" id="submitNowBtn">今提出した</button>
+        <input name="submittedAt" type="datetime-local" aria-label="提出日時">
+        <button type="button" id="submitNowBtn">今の日時にする</button>
       </div>
-    </label>
+    </fieldset>
     <label>分類
       <select name="manualCategory"></select>
     </label>

@@ -138,7 +138,9 @@ dialog::backdrop { background: rgba(0,0,0,.4); }
 dialog form { padding: 16px; display: grid; gap: 10px; }
 dialog h2 { margin: 0; font-size: 1.05rem; }
 dialog label { display: grid; gap: 4px; font-size: .85rem; }
-dialog fieldset { border: 1px solid var(--line); border-radius: 8px; font-size: .85rem; }
+dialog label.inline { display: inline-flex; gap: 6px; align-items: center; }
+dialog input:disabled { opacity: .5; }
+dialog fieldset {border: 1px solid var(--line); border-radius: 8px; font-size: .85rem; }
 dialog .row { display: flex; gap: 6px; }
 dialog .row > * { flex: 1; }
 dialog menu { display: flex; justify-content: flex-end; gap: 8px; padding: 0; margin: 4px 0 0; }

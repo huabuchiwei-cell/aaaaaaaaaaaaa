@@ -519,14 +519,25 @@ function openTaskDialog(task = {}) {
   f.slotDay.value = task.slot ? String(task.slot.day) : "";
   f.slotPeriod.value = task.slot ? String(task.slot.period) : "";
   f.deadline.value = toLocalInput(task.deadline);
-  f.submittedAt.value = toLocalInput(task.submittedAt);
+  // 提出日時は入力した日時をデフォルトにする（提出済みならその日時）
+  f.isSubmitted.checked = !!task.submittedAt;
+  f.submittedAt.value = toLocalInput(task.submittedAt || new Date().toISOString());
+  f.submittedAt.disabled = !f.isSubmitted.checked;
   f.manualCategory.value = task.manualCategory || "";
   f.memo.value = task.memo || "";
   $("#taskDialog").showModal();
 }
 
 $("#submitNowBtn").addEventListener("click", () => {
-  $("#taskForm").submittedAt.value = toLocalInput(new Date().toISOString());
+  const f = $("#taskForm");
+  f.submittedAt.value = toLocalInput(new Date().toISOString());
+  f.isSubmitted.checked = true;
+  f.submittedAt.disabled = false;
+});
+$("#taskForm").isSubmitted.addEventListener("change", (e) => {
+  const f = $("#taskForm");
+  f.submittedAt.disabled = !e.target.checked;
+  if (e.target.checked && !f.submittedAt.value) f.submittedAt.value = toLocalInput(new Date().toISOString());
 });
 
 $("#deleteTaskBtn").addEventListener("click", () => {
@@ -547,7 +558,7 @@ $("#taskDialog").addEventListener("close", () => {
     subject: f.subject.value.trim(),
     slot,
     deadline: fromLocalInput(f.deadline.value),
-    submittedAt: fromLocalInput(f.submittedAt.value),
+    submittedAt: f.isSubmitted.checked ? fromLocalInput(f.submittedAt.value) || new Date().toISOString() : null,
     manualCategory: f.manualCategory.value || null,
     memo: f.memo.value.trim(),
   };
