@@ -61,6 +61,33 @@ input, select, textarea {
 .tabs button { border: none; border-bottom: 3px solid transparent; border-radius: 0; background: none; white-space: nowrap; }
 .tabs button.active { border-bottom-color: var(--primary); font-weight: 600; }
 
+.tabs button.tab-main { font-size: 1.15rem; font-weight: 700; padding: 8px 20px; flex: 0 0 auto; }
+
+/* 提出率 */
+.stats-hero {
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 20px; text-align: center; margin-bottom: 12px;
+}
+.hero-label { color: var(--muted); font-size: .95rem; }
+.hero-rate { font-size: 3.6rem; font-weight: 800; line-height: 1.1; margin: 4px 0; font-variant-numeric: tabular-nums; }
+.hero-detail { font-size: .85rem; color: var(--muted); }
+.stats-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+@media (min-width: 860px) { .stats-grid { grid-template-columns: 1fr 1.4fr; } }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; min-width: 0; }
+.panel h2 { font-size: 1rem; margin: 0 0 10px; }
+.subj-row { margin-bottom: 10px; }
+.subj-head { display: flex; justify-content: space-between; font-size: .9rem; margin-bottom: 3px; gap: 8px; }
+.subj-head .pct { font-weight: 700; font-variant-numeric: tabular-nums; }
+.subj-head .cnt { color: var(--muted); font-size: .75rem; font-weight: normal; margin-left: 6px; }
+.bar { height: 10px; background: var(--line); border-radius: 99px; overflow: hidden; }
+.bar > span { display: block; height: 100%; background: var(--primary); border-radius: 99px; }
+.chart svg { width: 100%; height: auto; display: block; }
+.chart .grid { stroke: var(--line); }
+.chart .axis { fill: var(--muted); font-size: 11px; }
+.chart .line { fill: none; stroke: var(--primary); stroke-width: 2.5; }
+.chart .pt { fill: var(--panel); stroke: var(--primary); stroke-width: 2; }
+.chart .val { fill: var(--text); font-size: 11px; font-weight: 600; }
+
 main { padding: 12px 16px; }
 .tab { display: none; }
 .tab.active { display: block; }

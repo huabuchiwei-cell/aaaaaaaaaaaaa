@@ -16,15 +16,36 @@
 </header>
 
 <nav class="tabs">
-  <button data-tab="board" class="active">掲示板</button>
+  <button data-tab="stats" class="active tab-main">📊 全体の提出率</button>
+  <button data-tab="board">掲示板</button>
   <button data-tab="timetable">時間割</button>
   <button data-tab="tasks">課題</button>
   <button data-tab="categories">分類設定</button>
 </nav>
 
 <main>
+  <!-- 提出率 -->
+  <section id="tab-stats" class="tab active">
+    <div class="stats-hero">
+      <div class="hero-label">全体の提出率</div>
+      <div id="overallRate" class="hero-rate">—</div>
+      <div id="overallDetail" class="hero-detail"></div>
+    </div>
+    <div class="stats-grid">
+      <div class="panel">
+        <h2>教科ごとの提出率</h2>
+        <div id="subjectRates"></div>
+      </div>
+      <div class="panel">
+        <h2>週ごとの提出率の推移</h2>
+        <div id="weeklyChart" class="chart"></div>
+      </div>
+    </div>
+    <p class="hint">提出率 ＝ 提出済み（遅れて提出を含む）÷ 対象の課題。対象は「提出済み」か「期限が過ぎた」課題で、期限前の未提出は数えません。週は期限日（月曜はじまり）で区切ります。</p>
+  </section>
+
   <!-- 掲示板（公開情報） -->
-  <section id="tab-board" class="tab active">
+  <section id="tab-board" class="tab">
     <div class="toolbar">
       <button id="newPostBtn" class="primary">＋ 情報を投稿</button>
       <button id="refreshBtn">更新</button>

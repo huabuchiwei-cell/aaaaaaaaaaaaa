@@ -709,8 +709,117 @@ $("#resetCatBtn").addEventListener("click", () => {
   renderAll();
 });
 
+/* =========================================================
+ * 提出率
+ * ========================================================= */
+// 対象 = 提出済み、または期限が過ぎた課題（期限前の未提出は数えない）
+function isCounted(t, now = Date.now()) {
+  if (t.submittedAt) return true;
+  const dl = Date.parse(t.deadline);
+  return !isNaN(dl) && dl < now;
+}
+function rateOf(tasks) {
+  const target = tasks.filter((t) => isCounted(t));
+  const done = target.filter((t) => t.submittedAt).length;
+  return { done, total: target.length, rate: target.length ? done / target.length : null };
+}
+const pctText = (r) => (r == null ? "—" : Math.round(r * 100) + "%");
+
+// 月曜はじまりの週の開始日（0時）
+function weekStart(d) {
+  const x = new Date(d);
+  x.setHours(0, 0, 0, 0);
+  x.setDate(x.getDate() - ((x.getDay() + 6) % 7));
+  return x;
+}
+
+function renderStats() {
+  const tasks = state.data.tasks;
+  const all = rateOf(tasks);
+  const late = tasks.filter((t) => t.submittedAt && t.deadline && Date.parse(t.submittedAt) > Date.parse(t.deadline)).length;
+  $("#overallRate").textContent = pctText(all.rate);
+  $("#overallDetail").textContent = all.total
+    ? `対象 ${all.total}件中 ${all.done}件提出（うち遅れて提出 ${late}件）／ 未提出 ${all.total - all.done}件`
+    : "まだ集計できる課題がありません";
+
+  // 教科ごと
+  const bySubj = new Map();
+  for (const t of tasks) {
+    const s = t.subject || "（教科なし）";
+    if (!bySubj.has(s)) bySubj.set(s, []);
+    bySubj.get(s).push(t);
+  }
+  const rows = [...bySubj.entries()]
+    .map(([s, ts]) => ({ s, ...rateOf(ts) }))
+    .filter((r) => r.total > 0)
+    .sort((a, b) => a.rate - b.rate || b.total - a.total); // 提出率が低い教科を上に
+  $("#subjectRates").innerHTML = rows.length
+    ? rows
+        .map(
+          (r) => `<div class="subj-row">
+            <div class="subj-head"><span>${esc(r.s)}</span>
+              <span class="pct">${pctText(r.rate)}<span class="cnt">${r.done}/${r.total}</span></span></div>
+            <div class="bar"><span style="width:${Math.round(r.rate * 100)}%"></span></div>
+          </div>`
+        )
+        .join("")
+    : '<p class="empty">まだ集計できる課題がありません</p>';
+
+  renderWeeklyChart(tasks);
+}
+
+function renderWeeklyChart(tasks) {
+  // 期限がある課題を期限日の週ごとに集計。直近8週（今週まで）を表示
+  const WEEKS = 8;
+  const thisWeek = weekStart(new Date());
+  const weeks = [];
+  for (let i = WEEKS - 1; i >= 0; i--) {
+    const s = new Date(thisWeek);
+    s.setDate(s.getDate() - i * 7);
+    weeks.push({ start: s, tasks: [] });
+  }
+  for (const t of tasks) {
+    const dl = Date.parse(t.deadline);
+    if (isNaN(dl)) continue;
+    const ws = weekStart(new Date(dl)).getTime();
+    const w = weeks.find((x) => x.start.getTime() === ws);
+    if (w) w.tasks.push(t);
+  }
+  const data = weeks.map((w) => ({ label: `${w.start.getMonth() + 1}/${w.start.getDate()}`, ...rateOf(w.tasks) }));
+
+  const W = 560, H = 260, L = 40, R = 16, T = 20, B = 36;
+  const x = (i) => L + (i * (W - L - R)) / (WEEKS - 1);
+  const y = (r) => T + (1 - r) * (H - T - B);
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="週ごとの提出率の推移">`;
+  for (const g of [0, 0.25, 0.5, 0.75, 1]) {
+    svg += `<line class="grid" x1="${L}" x2="${W - R}" y1="${y(g)}" y2="${y(g)}"/>`;
+    svg += `<text class="axis" x="${L - 6}" y="${y(g) + 4}" text-anchor="end">${g * 100}%</text>`;
+  }
+  data.forEach((d, i) => {
+    svg += `<text class="axis" x="${x(i)}" y="${H - 14}" text-anchor="middle">${d.label}〜</text>`;
+  });
+  // 課題のない週は線を途切れさせる
+  let path = "", pen = false;
+  data.forEach((d, i) => {
+    if (d.rate == null) { pen = false; return; }
+    path += `${pen ? "L" : "M"}${x(i)},${y(d.rate)}`;
+    pen = true;
+  });
+  if (path) svg += `<path class="line" d="${path}"/>`;
+  data.forEach((d, i) => {
+    if (d.rate == null) return;
+    svg += `<circle class="pt" cx="${x(i)}" cy="${y(d.rate)}" r="4"><title>${d.label}〜 ${pctText(d.rate)}（${d.done}/${d.total}）</title></circle>`;
+    svg += `<text class="val" x="${x(i)}" y="${y(d.rate) - 9}" text-anchor="middle">${pctText(d.rate)}</text>`;
+  });
+  svg += "</svg>";
+  $("#weeklyChart").innerHTML = data.some((d) => d.rate != null)
+    ? svg
+    : '<p class="empty">直近8週に期限のある課題がまだありません</p>';
+}
+
 /* ---------------- 起動 ---------------- */
 function renderAll() {
+  renderStats();
   refreshSubjectList();
   renderTimetable();
   renderTasks();
@@ -739,7 +848,7 @@ function renderAll() {
     }, CFG.POLL_SECONDS * 1000);
   }
   // 期限切れ判定を最新に保つ
-  setInterval(() => { renderTasks(); if (!ttEditing) renderTimetable(); }, 60 * 1000);
+  setInterval(() => { renderTasks(); renderStats(); if (!ttEditing) renderTimetable(); }, 60 * 1000);
   // 未設定なら名前を尋ねる
   setTimeout(() => askName(), 300);
 })();
