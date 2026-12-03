@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>課題ボード</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <h1>課題ボード</h1>
+  <div class="user">
+    <span id="modeBadge" class="badge"></span>
+    <button id="userBtn" class="ghost"></button>
+  </div>
+</header>
+
+<nav class="tabs">
+  <button data-tab="board" class="active">掲示板</button>
+  <button data-tab="timetable">時間割</button>
+  <button data-tab="tasks">課題</button>
+  <button data-tab="categories">分類設定</button>
+</nav>
+
+<main>
+  <!-- 掲示板（公開情報） -->
+  <section id="tab-board" class="tab active">
+    <div class="toolbar">
+      <button id="newPostBtn" class="primary">＋ 情報を投稿</button>
+      <button id="refreshBtn">更新</button>
+      <button id="resetLayoutBtn">配置をリセット</button>
+      <span class="hint">カードは指（マウス）でドラッグして自由に配置できます。配置は自分の画面だけに保存されます。</span>
+    </div>
+    <div class="board-wrap"><div id="board" class="board"></div></div>
+  </section>
+
+  <!-- 時間割 -->
+  <section id="tab-timetable" class="tab">
+    <div class="toolbar">
+      <button id="editTtBtn">時間割を編集</button>
+      <span class="hint">マスをタップすると、その時限までに終わらせる課題を追加できます。</span>
+    </div>
+    <div id="ttEditor" class="tt-editor hidden"></div>
+    <div class="tt-wrap"><table id="timetable" class="timetable"></table></div>
+  </section>
+
+  <!-- 課題一覧 -->
+  <section id="tab-tasks" class="tab">
+    <div class="toolbar">
+      <button id="newTaskBtn" class="primary">＋ 課題を追加</button>
+      <label>並び順
+        <select id="taskSort">
+          <option value="deadline">期限が近い順</option>
+          <option value="created">追加順</option>
+        </select>
+      </label>
+    </div>
+    <div id="taskGroups"></div>
+  </section>
+
+  <!-- 分類設定 -->
+  <section id="tab-categories" class="tab">
+    <div class="toolbar">
+      <button id="addCatBtn" class="primary">＋ 分類を追加</button>
+      <button id="resetCatBtn">初期設定に戻す</button>
+      <span class="hint">上から順に条件を判定し、最初に一致した分類に振り分けます。</span>
+    </div>
+    <div id="catList"></div>
+  </section>
+</main>
+
+<!-- 投稿ダイアログ -->
+<dialog id="postDialog">
+  <form method="dialog" id="postForm">
+    <h2>情報を投稿（全員に公開）</h2>
+    <label>タイトル<input name="title" required maxlength="100"></label>
+    <label>科目<input name="subject" maxlength="50" list="subjectList"></label>
+    <label>期限<input name="deadline" type="datetime-local"></label>
+    <label>内容<textarea name="body" rows="4" maxlength="2000"></textarea></label>
+    <menu>
+      <button value="cancel" formnovalidate>キャンセル</button>
+      <button value="ok" class="primary">投稿</button>
+    </menu>
+  </form>
+</dialog>
+
+<!-- 課題ダイアログ -->
+<dialog id="taskDialog">
+  <form method="dialog" id="taskForm">
+    <h2 id="taskDialogTitle">課題</h2>
+    <label>課題名<input name="title" required maxlength="100"></label>
+    <label>科目<input name="subject" maxlength="50" list="subjectList"></label>
+    <fieldset>
+      <legend>いつまでに終わらせる（時間割）</legend>
+      <div class="row">
+        <select name="slotDay"></select>
+        <select name="slotPeriod"></select>
+      </div>
+    </fieldset>
+    <label>提出期限<input name="deadline" type="datetime-local"></label>
+    <label>提出日時（空欄＝未提出）
+      <div class="row">
+        <input name="submittedAt" type="datetime-local">
+        <button type="button" id="submitNowBtn">今提出した</button>
+      </div>
+    </label>
+    <label>分類
+      <select name="manualCategory"></select>
+    </label>
+    <label>メモ<textarea name="memo" rows="3" maxlength="2000"></textarea></label>
+    <menu>
+      <button type="button" id="deleteTaskBtn" class="danger">削除</button>
+      <button value="cancel" formnovalidate>キャンセル</button>
+      <button value="ok" class="primary">保存</button>
+    </menu>
+  </form>
+</dialog>
+
+<datalist id="subjectList"></datalist>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

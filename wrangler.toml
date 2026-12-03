@@ -1,0 +1,8 @@
+name = "kadai-api"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "kadai-db"
+database_id = "ここに wrangler d1 create で表示された ID を貼る"

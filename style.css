@@ -1,0 +1,145 @@
+:root {
+  --bg: #f5f6f8;
+  --panel: #ffffff;
+  --text: #1f2430;
+  --muted: #6b7280;
+  --line: #dde1e7;
+  --primary: #2f6fed;
+  --danger: #d64545;
+  --radius: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #15171c;
+    --panel: #1f2229;
+    --text: #e7e9ee;
+    --muted: #9aa1ad;
+    --line: #333844;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+button, input, select, textarea {
+  font: inherit;
+  color: inherit;
+}
+button {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 8px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+button.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+button.danger { color: var(--danger); border-color: var(--danger); }
+button.ghost { border: none; background: transparent; text-decoration: underline; }
+input, select, textarea {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 6px;
+  padding: 6px 8px;
+}
+.hidden { display: none !important; }
+
+.topbar {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 16px; background: var(--panel); border-bottom: 1px solid var(--line);
+}
+.topbar h1 { font-size: 1.1rem; margin: 0; }
+.user { display: flex; gap: 8px; align-items: center; }
+.badge { font-size: .75rem; padding: 2px 8px; border-radius: 99px; background: var(--line); }
+
+.tabs {
+  display: flex; gap: 4px; padding: 8px 16px 0; overflow-x: auto;
+  border-bottom: 1px solid var(--line); background: var(--panel);
+}
+.tabs button { border: none; border-bottom: 3px solid transparent; border-radius: 0; background: none; white-space: nowrap; }
+.tabs button.active { border-bottom-color: var(--primary); font-weight: 600; }
+
+main { padding: 12px 16px; }
+.tab { display: none; }
+.tab.active { display: block; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+.hint { font-size: .8rem; color: var(--muted); }
+
+/* 掲示板 */
+.board-wrap {
+  overflow: auto; border: 1px solid var(--line); border-radius: var(--radius);
+  height: calc(100vh - 190px); background: var(--panel);
+}
+.board {
+  position: relative; width: 2400px; height: 1600px;
+  background-image: radial-gradient(var(--line) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+.card {
+  position: absolute; width: 220px; padding: 10px 12px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 2px 6px rgba(0,0,0,.08);
+  touch-action: none; user-select: none; cursor: grab;
+}
+.card.dragging { cursor: grabbing; box-shadow: 0 8px 20px rgba(0,0,0,.2); z-index: 1000; }
+.card h3 { margin: 0 0 4px; font-size: .95rem; }
+.card .meta { font-size: .75rem; color: var(--muted); }
+.card .body { font-size: .85rem; white-space: pre-wrap; margin: 6px 0; max-height: 120px; overflow: auto; }
+.card .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.card .actions button { font-size: .75rem; padding: 3px 8px; }
+.subject-tag { display: inline-block; font-size: .7rem; padding: 1px 6px; border-radius: 4px; background: var(--line); margin-right: 4px; }
+
+/* 時間割 */
+.tt-wrap { overflow-x: auto; }
+.timetable { border-collapse: collapse; min-width: 600px; width: 100%; background: var(--panel); }
+.timetable th, .timetable td { border: 1px solid var(--line); padding: 6px; vertical-align: top; }
+.timetable th { background: var(--bg); font-size: .85rem; }
+.timetable td { height: 80px; width: 16%; cursor: pointer; }
+.timetable td:hover { outline: 2px solid var(--primary); outline-offset: -2px; }
+.timetable .period-label { font-size: .75rem; color: var(--muted); font-weight: normal; }
+.cell-subject { font-weight: 600; font-size: .9rem; }
+.chip {
+  display: block; font-size: .72rem; margin-top: 3px; padding: 2px 6px; border-radius: 4px;
+  color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.timetable input { width: 100%; }
+.tt-editor { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; margin-bottom: 12px; }
+.tt-editor .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-bottom: 6px; }
+.tt-editor input[type=time] { width: 110px; }
+
+/* 課題 */
+.group { margin-bottom: 16px; }
+.group h2 { font-size: 1rem; display: flex; align-items: center; gap: 8px; }
+.dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+.task {
+  display: flex; justify-content: space-between; gap: 8px; align-items: center;
+  background: var(--panel); border: 1px solid var(--line); border-left-width: 5px;
+  border-radius: var(--radius); padding: 8px 12px; margin-bottom: 6px; cursor: pointer;
+}
+.task .title { font-weight: 600; }
+.task .info { font-size: .8rem; color: var(--muted); }
+.empty { color: var(--muted); font-size: .85rem; }
+
+/* 分類設定 */
+.cat {
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 10px 12px; margin-bottom: 8px; display: grid; gap: 8px;
+}
+.cat .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.cat label { font-size: .85rem; display: flex; gap: 4px; align-items: center; }
+.cat input[type=number] { width: 70px; }
+.cat input[type=color] { padding: 0; width: 36px; height: 30px; }
+
+/* ダイアログ */
+dialog { border: none; border-radius: var(--radius); padding: 0; width: min(480px, 94vw); background: var(--panel); color: var(--text); }
+dialog::backdrop { background: rgba(0,0,0,.4); }
+dialog form { padding: 16px; display: grid; gap: 10px; }
+dialog h2 { margin: 0; font-size: 1.05rem; }
+dialog label { display: grid; gap: 4px; font-size: .85rem; }
+dialog fieldset { border: 1px solid var(--line); border-radius: 8px; font-size: .85rem; }
+dialog .row { display: flex; gap: 6px; }
+dialog .row > * { flex: 1; }
+dialog menu { display: flex; justify-content: flex-end; gap: 8px; padding: 0; margin: 4px 0 0; }
+dialog menu .danger { margin-right: auto; }
